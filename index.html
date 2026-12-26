@@ -3,75 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apply to Be Handsome. Yes, Really.</title>
+  <title>Handsome Evaluation Intake. Yes, Really.</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to the application</a>
+  <a class="skip-link" href="#main">Skip to the evaluation</a>
   <header class="site-header">
-    <p class="eyebrow">Official-ish. Unbothered.</p>
-    <h1>Apply to Be Handsome</h1>
-    <p class="lede">Submit your case. Rate yourself honestly. The reviewer decides whether your face is ready for the gallery.</p>
+    <p class="eyebrow">Elite vetting. Zero small talk.</p>
+    <h1>Handsome Evaluation Intake</h1>
+    <p class="lede">Five questions. One honest self-assessment. The reviewer decides whether your face clears the bar for the gallery.</p>
     <nav aria-label="Views" class="view-nav">
-      <button type="button" id="nav-apply" aria-controls="view-apply" aria-pressed="true">Apply</button>
+      <button type="button" id="nav-apply" aria-controls="view-apply" aria-pressed="true">Start your evaluation</button>
       <button type="button" id="nav-review" aria-controls="view-review" aria-pressed="false">Reviewer cockpit</button>
     </nav>
   </header>
 
   <main id="main">
     <section id="view-apply" aria-labelledby="apply-heading">
-      <h2 id="apply-heading">Application form</h2>
+      <h2 id="apply-heading">Candidate file</h2>
+      <p class="hint">Fields marked required are non-negotiable. Everything else is a bonus round.</p>
       <form id="apply-form" novalidate>
-        <div class="field">
-          <label for="f-handle">Name or handle <span class="req">(required)</span></label>
-          <input id="f-handle" name="handle" type="text" autocomplete="nickname" required aria-describedby="f-handle-hint f-handle-error">
-          <p id="f-handle-hint" class="hint">The name you want on the certificate.</p>
-          <p id="f-handle-error" class="error" role="alert" hidden></p>
-        </div>
 
-        <div class="field">
-          <label for="f-brief">Why you qualify <span class="req">(required)</span></label>
-          <textarea id="f-brief" name="brief" rows="5" required aria-describedby="f-brief-hint f-brief-error"></textarea>
-          <p id="f-brief-hint" class="hint">Be specific. Bonus points for confidence.</p>
-          <p id="f-brief-error" class="error" role="alert" hidden></p>
-        </div>
-
-        <div class="field">
-          <label for="f-rating">Self-rated handsomeness <span class="req">(required)</span></label>
-          <div class="rating-row">
-            <input id="f-rating" name="rating" type="range" min="0" max="10" step="1" value="5" aria-describedby="f-rating-value f-rating-hint">
-            <output id="f-rating-value" for="f-rating" aria-live="polite">5 out of 10</output>
+        <fieldset class="group">
+          <legend>Identity</legend>
+          <div class="field">
+            <label for="f-handle">Call sign or handle <span class="req">(required)</span></label>
+            <input id="f-handle" name="handle" type="text" autocomplete="nickname" required placeholder="e.g. Sir Cheekbone" aria-describedby="f-handle-hint f-handle-error">
+            <p id="f-handle-hint" class="hint">The name the reviewer will shout across the room. Make it count.</p>
+            <p id="f-handle-error" class="error" role="alert" hidden></p>
           </div>
-          <p id="f-rating-hint" class="hint">Zero to ten. Be honest. The reviewer will be.</p>
-        </div>
 
-        <div class="field">
-          <label for="f-photo">Photo link or note <span class="optional">(optional)</span></label>
-          <input id="f-photo" name="photo" type="text" inputmode="url" aria-describedby="f-photo-hint">
-          <p id="f-photo-hint" class="hint">A link to a photo, or describe it in words if you are shy.</p>
-        </div>
+          <div class="field">
+            <label for="f-beacon">Verification beacon <span class="optional">(optional)</span></label>
+            <input id="f-beacon" name="beacon" type="text" autocomplete="email" placeholder="email or npub" aria-describedby="f-beacon-hint f-beacon-error">
+            <p id="f-beacon-hint" class="hint">An email or Nostr npub so the reviewer can reach you if you pass. Skip it if you prefer to remain a mystery.</p>
+            <p id="f-beacon-error" class="error" role="alert" hidden></p>
+          </div>
+        </fieldset>
 
-        <div class="field">
-          <label for="f-move">Signature move <span class="optional">(optional)</span></label>
-          <input id="f-move" name="move" type="text">
-        </div>
+        <fieldset class="group">
+          <legend>The case</legend>
+          <div class="field">
+            <label for="f-brief">The case for your handsomeness <span class="req">(required)</span></label>
+            <textarea id="f-brief" name="brief" rows="5" required placeholder="Start with your strongest feature. Then tell us why we should not argue." aria-describedby="f-brief-hint f-brief-count f-brief-error"></textarea>
+            <p id="f-brief-hint" class="hint">Persuade us in your own words. Minimum 20 characters.</p>
+            <p id="f-brief-count" class="hint" aria-live="polite">0 characters so far.</p>
+            <p id="f-brief-error" class="error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="f-move">Signature move <span class="optional">(optional)</span></label>
+            <input id="f-move" name="move" type="text" placeholder="e.g. The slow head turn at a stoplight" aria-describedby="f-move-hint">
+            <p id="f-move-hint" class="hint">A single move the reviewer can picture. Describe it like a trading card.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Self-assessed radiance</legend>
+          <div class="field">
+            <label for="f-rating">Self-assessed radiance index <span class="req">(required)</span></label>
+            <div class="rating-row">
+              <input id="f-rating" name="rating" type="range" min="0" max="10" step="1" value="5" aria-describedby="f-rating-hint">
+              <output id="f-rating-value" for="f-rating" aria-live="polite">5 out of 10</output>
+            </div>
+            <p id="f-rating-hint" class="hint">Zero to ten. The reviewer will grade you on the same scale, with less mercy.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Visual evidence</legend>
+          <div class="field">
+            <label for="f-photo">Proof of jawline or aura <span class="optional">(optional)</span></label>
+            <input id="f-photo" name="photo" type="text" inputmode="url" placeholder="https://... or describe it in words" aria-describedby="f-photo-hint f-photo-error">
+            <p id="f-photo-hint" class="hint">A link to a photo, or a written description if you are camera shy. Links must start with https://.</p>
+            <p id="f-photo-error" class="error" role="alert" hidden></p>
+          </div>
+        </fieldset>
 
         <div class="actions">
-          <button type="submit" class="btn btn-primary">Submit application</button>
+          <button type="submit" class="btn btn-primary">Submit for evaluation</button>
         </div>
+        <p id="form-status" class="hint" role="status" aria-live="polite"></p>
       </form>
 
       <div id="confirm" class="confirm" role="status" aria-live="polite" hidden>
-        <h3>Application received.</h3>
-        <p>The reviewer has your file. Do not call anyone about it.</p>
+        <h3 tabindex="-1">Evaluation submitted.</h3>
+        <p>The reviewer has your file. Do not call anyone about it. Do not tell them you were robbed of an invite.</p>
       </div>
 
       <section class="data-tools" aria-labelledby="data-heading">
-        <h2 id="data-heading">Move your data</h2>
+        <h2 id="data-heading">Move your files</h2>
         <p class="hint">Submissions live in this browser only. Export a file to carry them to another device, then import it there.</p>
         <div class="actions">
-          <button type="button" id="btn-export" class="btn">Export submissions as file</button>
-          <label class="btn" for="file-import">Import submissions from file</label>
+          <button type="button" id="btn-export" class="btn">Export files as JSON</button>
+          <label class="btn" for="file-import">Import files from JSON</label>
           <input id="file-import" type="file" accept="application/json" class="visually-hidden">
         </div>
         <p id="data-status" role="status" aria-live="polite" class="hint"></p>
@@ -84,12 +109,13 @@
       <div id="lock-panel">
         <form id="unlock-form">
           <div class="field">
-            <label for="f-code">Access code</label>
-            <input id="f-code" name="code" type="password" autocomplete="off" required aria-describedby="unlock-error">
+            <label for="f-code">Reviewer access code</label>
+            <input id="f-code" name="code" type="password" autocomplete="off" required aria-describedby="unlock-hint unlock-error">
+            <p id="unlock-hint" class="hint">Reviewers only. Wrong codes are not funny here.</p>
             <p id="unlock-error" class="error" role="alert" hidden>That code is wrong. Try again.</p>
           </div>
           <div class="actions">
-            <button type="submit" class="btn btn-primary">Unlock reviewer mode</button>
+            <button type="submit" class="btn btn-primary">Unlock the cockpit</button>
           </div>
         </form>
       </div>
@@ -97,10 +123,10 @@
       <div id="cockpit" hidden>
         <div class="cockpit-bar">
           <div class="field">
-            <label for="filter-status">Show</label>
+            <label for="filter-status">Show candidates</label>
             <select id="filter-status">
-              <option value="all">All submissions</option>
-              <option value="pending">Pending</option>
+              <option value="all">All candidates</option>
+              <option value="pending">Awaiting verdict</option>
               <option value="accepted">Accepted</option>
               <option value="denied">Denied</option>
             </select>
@@ -108,7 +134,7 @@
           <button type="button" id="btn-lock" class="btn">Lock and leave</button>
         </div>
         <p id="count" role="status" aria-live="polite" class="hint"></p>
-        <ol id="list" class="submissions" aria-label="Submissions"></ol>
+        <ol id="list" class="submissions" aria-label="Candidates"></ol>
       </div>
     </section>
   </main>
