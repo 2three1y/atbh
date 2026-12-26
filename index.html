@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apply to Be Handsome. Yes, Really.</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the application</a>
+  <header class="site-header">
+    <p class="eyebrow">Official-ish. Unbothered.</p>
+    <h1>Apply to Be Handsome</h1>
+    <p class="lede">Submit your case. Rate yourself honestly. The reviewer decides whether your face is ready for the gallery.</p>
+    <nav aria-label="Views" class="view-nav">
+      <button type="button" id="nav-apply" aria-controls="view-apply" aria-pressed="true">Apply</button>
+      <button type="button" id="nav-review" aria-controls="view-review" aria-pressed="false">Reviewer cockpit</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="view-apply" aria-labelledby="apply-heading">
+      <h2 id="apply-heading">Application form</h2>
+      <form id="apply-form" novalidate>
+        <div class="field">
+          <label for="f-handle">Name or handle <span class="req">(required)</span></label>
+          <input id="f-handle" name="handle" type="text" autocomplete="nickname" required aria-describedby="f-handle-hint f-handle-error">
+          <p id="f-handle-hint" class="hint">The name you want on the certificate.</p>
+          <p id="f-handle-error" class="error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-brief">Why you qualify <span class="req">(required)</span></label>
+          <textarea id="f-brief" name="brief" rows="5" required aria-describedby="f-brief-hint f-brief-error"></textarea>
+          <p id="f-brief-hint" class="hint">Be specific. Bonus points for confidence.</p>
+          <p id="f-brief-error" class="error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-rating">Self-rated handsomeness <span class="req">(required)</span></label>
+          <div class="rating-row">
+            <input id="f-rating" name="rating" type="range" min="0" max="10" step="1" value="5" aria-describedby="f-rating-value f-rating-hint">
+            <output id="f-rating-value" for="f-rating" aria-live="polite">5 out of 10</output>
+          </div>
+          <p id="f-rating-hint" class="hint">Zero to ten. Be honest. The reviewer will be.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-photo">Photo link or note <span class="optional">(optional)</span></label>
+          <input id="f-photo" name="photo" type="text" inputmode="url" aria-describedby="f-photo-hint">
+          <p id="f-photo-hint" class="hint">A link to a photo, or describe it in words if you are shy.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-move">Signature move <span class="optional">(optional)</span></label>
+          <input id="f-move" name="move" type="text">
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Submit application</button>
+        </div>
+      </form>
+
+      <div id="confirm" class="confirm" role="status" aria-live="polite" hidden>
+        <h3>Application received.</h3>
+        <p>The reviewer has your file. Do not call anyone about it.</p>
+      </div>
+
+      <section class="data-tools" aria-labelledby="data-heading">
+        <h2 id="data-heading">Move your data</h2>
+        <p class="hint">Submissions live in this browser only. Export a file to carry them to another device, then import it there.</p>
+        <div class="actions">
+          <button type="button" id="btn-export" class="btn">Export submissions as file</button>
+          <label class="btn" for="file-import">Import submissions from file</label>
+          <input id="file-import" type="file" accept="application/json" class="visually-hidden">
+        </div>
+        <p id="data-status" role="status" aria-live="polite" class="hint"></p>
+      </section>
+    </section>
+
+    <section id="view-review" aria-labelledby="review-heading" hidden>
+      <h2 id="review-heading">Reviewer cockpit</h2>
+
+      <div id="lock-panel">
+        <form id="unlock-form">
+          <div class="field">
+            <label for="f-code">Access code</label>
+            <input id="f-code" name="code" type="password" autocomplete="off" required aria-describedby="unlock-error">
+            <p id="unlock-error" class="error" role="alert" hidden>That code is wrong. Try again.</p>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Unlock reviewer mode</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="cockpit" hidden>
+        <div class="cockpit-bar">
+          <div class="field">
+            <label for="filter-status">Show</label>
+            <select id="filter-status">
+              <option value="all">All submissions</option>
+              <option value="pending">Pending</option>
+              <option value="accepted">Accepted</option>
+              <option value="denied">Denied</option>
+            </select>
+          </div>
+          <button type="button" id="btn-lock" class="btn">Lock and leave</button>
+        </div>
+        <p id="count" role="status" aria-live="polite" class="hint"></p>
+        <ol id="list" class="submissions" aria-label="Submissions"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Saved in your browser. Not real security. The access code is checked on this device.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
