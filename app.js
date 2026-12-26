@@ -1,11 +1,12 @@
-// Apply to Be Handsome. Client-side only. Storage: localStorage.
+// Handsome Evaluation Intake. Client-side only. Storage: localStorage.
 const CONFIG = {
   ACCESS_CODE: "2three1y", // Reviewer access code. Light client-side gate, not real security.
   STORAGE_KEY: "atbh.submissions.v1",
+  MIN_CASE_LENGTH: 20,
 };
 
 const $ = (sel) => document.querySelector(sel);
-const STATUS_LABEL = { pending: "Pending", accepted: "Accepted", denied: "Denied" };
+const STATUS_LABEL = { pending: "Awaiting verdict", accepted: "Accepted", denied: "Denied" };
 
 function load() {
   try {
@@ -25,7 +26,6 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-// Views
 function showView(name) {
   const isApply = name === "apply";
   $("#view-apply").hidden = !isApply;
@@ -37,10 +37,11 @@ function showView(name) {
   $(heading).focus();
 }
 
-// Application form
+// Field-level errors. Each error is a role=alert paragraph linked via aria-describedby.
 function setError(id, message) {
   const el = $(`#${id}-error`);
   const input = $(`#${id}`);
+  if (!el || !input) return;
   if (message) {
     el.textContent = message;
     el.hidden = false;
@@ -52,45 +53,71 @@ function setError(id, message) {
   }
 }
 
+function isHttpsUrl(text) {
+  try {
+    const u = new URL(text);
+    return u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function validate(form) {
-  let firstBad = null;
   const handle = form.handle.value.trim();
   const brief = form.brief.value.trim();
-  setError("f-handle", handle ? "" : "Enter a name or handle.");
-  setError("f-brief", brief ? "" : "Tell us why you qualify.");
-  if (!handle) firstBad = firstBad || $("#f-handle");
-  if (!brief) firstBad = firstBad || $("#f-brief");
-  if (firstBad) firstBad.focus();
-  return !firstBad;
+  const photo = form.photo.value.trim();
+
+  setError("f-handle", handle ? "" : "Enter a call sign or handle. The reviewer needs something to shout.");
+  setError("f-brief", !brief
+    ? "Make the case. The reviewer is waiting."
+    : brief.length < CONFIG.MIN_CASE_LENGTH
+      ? `Persuade us a little more. ${CONFIG.MIN_CASE_LENGTH - brief.length} more character(s) needed.`
+      : "");
+  // Photo is optional, but if it looks like a link it must be a secure one.
+  const looksLikeLink = /^[a-z]+:\/\//i.test(photo) || /^www\./i.test(photo);
+  setError("f-photo", photo && looksLikeLink && !isHttpsUrl(photo) ? "Links must start with https://. Fix it and resubmit." : "");
+
+  const bad = ["f-handle", "f-brief", "f-photo"].map((id) => $(`#${id}`)).find((el) => el.getAttribute("aria-invalid") === "true");
+  if (bad) bad.focus();
+  return !bad;
 }
 
 $("#f-rating").addEventListener("input", (e) => {
   $("#f-rating-value").textContent = `${e.target.value} out of 10`;
 });
 
+$("#f-brief").addEventListener("input", (e) => {
+  const n = e.target.value.trim().length;
+  $("#f-brief-count").textContent = `${n} character(s) so far.`;
+});
+
 $("#apply-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target;
-  if (!validate(form)) return;
+  if (!validate(form)) {
+    $("#form-status").textContent = "Not yet. Fix the highlighted fields and resubmit.";
+    return;
+  }
   const entry = {
     id: uid(),
     handle: form.handle.value.trim(),
+    beacon: form.beacon.value.trim(),
     brief: form.brief.value.trim(),
+    move: form.move.value.trim(),
     rating: Number(form.rating.value),
     photo: form.photo.value.trim(),
-    move: form.move.value.trim(),
     status: "pending",
     submittedAt: new Date().toISOString(),
   };
   save([...load(), entry]);
   form.reset();
   $("#f-rating-value").textContent = "5 out of 10";
+  $("#f-brief-count").textContent = "0 character(s) so far.";
+  $("#form-status").textContent = "";
   $("#confirm").hidden = false;
-  $("#confirm h3").setAttribute("tabindex", "-1");
   $("#confirm h3").focus();
 });
 
-// Export / import
 $("#btn-export").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(load(), null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -112,14 +139,13 @@ $("#file-import").addEventListener("change", async (e) => {
     const ids = new Set(existing.map((x) => x.id));
     const fresh = incoming.filter((x) => x && x.id && !ids.has(x.id));
     save([...existing, ...fresh]);
-    $("#data-status").textContent = `Imported ${fresh.length} new submission(s).`;
+    $("#data-status").textContent = `Imported ${fresh.length} new file(s).`;
   } catch {
     $("#data-status").textContent = "That file did not import. Use a file made by Export.";
   }
   e.target.value = "";
 });
 
-// Reviewer
 let unlocked = false;
 
 $("#unlock-form").addEventListener("submit", (e) => {
@@ -151,12 +177,11 @@ $("#btn-lock").addEventListener("click", () => {
 $("#filter-status").addEventListener("change", render);
 
 function setStatus(id, status) {
-  const list = load().map((x) => (x.id === id ? { ...x, status } : x));
-  save(list);
+  save(load().map((x) => (x.id === id ? { ...x, status } : x)));
+  const handle = load().find((x) => x.id === id)?.handle || "Candidate";
   render();
+  $("#count").textContent = `${handle} ${status === "accepted" ? "accepted" : "denied"}. ${$("#count").textContent}`;
   const btn = document.querySelector(`#list [data-id="${id}"][data-action="${status === "accepted" ? "accept" : "deny"}"]`);
-  const live = `Applicant ${status}.`;
-  $("#count").textContent = live + " " + $("#count").textContent;
   if (btn) btn.focus();
 }
 
@@ -165,12 +190,12 @@ function render() {
   const filter = $("#filter-status").value;
   const all = load();
   const items = all.filter((x) => filter === "all" || x.status === filter);
-  $("#count").textContent = `Showing ${items.length} of ${all.length} submission(s).`;
+  $("#count").textContent = `Showing ${items.length} of ${all.length} candidate(s).`;
   const list = $("#list");
   list.replaceChildren();
   if (items.length === 0) {
     const li = document.createElement("li");
-    li.textContent = "Nothing here yet.";
+    li.textContent = "Nothing here yet. The gallery is suspiciously empty.";
     list.append(li);
     return;
   }
@@ -187,10 +212,11 @@ function render() {
 
     const dl = document.createElement("dl");
     const rows = [
-      ["Why they qualify", s.brief],
-      ["Self-rating", `${s.rating} out of 10`],
-      ["Photo", s.photo || "Not provided"],
+      ["The case", s.brief],
+      ["Radiance index", `${s.rating} out of 10`],
+      ["Verification beacon", s.beacon || "Withheld"],
       ["Signature move", s.move || "Not provided"],
+      ["Visual evidence", s.photo || "Not provided"],
       ["Submitted", new Date(s.submittedAt).toLocaleString()],
     ];
     for (const [k, v] of rows) {
